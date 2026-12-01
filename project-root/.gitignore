@@ -1,0 +1,11 @@
+# Never commit secrets. Career Compass uses the Remotive API, which needs no key,
+# but these files are ignored in case a key is ever added.
+.env
+.env.*
+config.local.js
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
