@@ -1,0 +1,224 @@
+<!--
+  Student Names: [Full name 1], [Full name 2], [Full name 3]
+  Student IDs:   [ID 1], [ID 2], [ID 3]
+  Course:        PED 379 — Web Programming
+  Section:       [Section number]
+  Assignment:    Midterm 2 Project
+  File:          index.html — page structure for Career Compass
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Career Compass: enter your major and skills to see live remote job listings and the skills employers ask for most.">
+  <title>Career Compass — Skills-to-Jobs Finder</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ===== Header: navigation, headline and the search form ===== -->
+  <header class="site-header">
+    <div class="container">
+      <div class="topbar">
+        <a class="brand" href="index.html">
+          <img src="assets/images/logo.svg" alt="" width="40" height="40">
+          <span>Career Compass</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main">
+          <a href="#search-form" aria-current="page">Find jobs</a>
+          <a href="#skills-section">Skill trends</a>
+          <a href="#about">About us</a>
+        </nav>
+
+        <button class="saved-toggle" id="saved-toggle" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+          <span>Saved</span>
+          <span class="saved-count" id="saved-count">0</span>
+        </button>
+      </div>
+
+      <div class="hero">
+        <img class="hero-burst" src="assets/images/compass-burst.svg" alt="" width="300" height="300">
+        <h1 class="hero-title">
+          Find jobs that match your skills
+          <svg class="sparkle" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2C21 14 26 19 38 20 26 21 21 26 20 38 19 26 14 21 2 20 14 19 19 14 20 2Z"/></svg>
+        </h1>
+        <p class="hero-text">Enter your major and the skills you have. We show live remote job listings and count which skills they ask for.</p>
+
+        <!-- novalidate turns off the browser's default bubbles so our own messages are shown -->
+        <form class="search-form" id="search-form" novalidate>
+          <div class="search-bar">
+            <div class="field field-major">
+              <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>
+              <label for="major" class="visually-hidden">Your major</label>
+              <input id="major" name="major" type="text" placeholder="Your major, e.g. Computer Science"
+                     autocomplete="off" required maxlength="60" aria-describedby="major-error">
+            </div>
+
+            <span class="field-divider" aria-hidden="true"></span>
+
+            <div class="field field-skills" id="skills-box">
+              <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+              <ul class="skill-chips" id="skill-chips" aria-label="Your skills"></ul>
+              <label for="skill-input" class="visually-hidden">Add a skill, then press Enter</label>
+              <input id="skill-input" type="text" placeholder="Add a skill, press Enter"
+                     autocomplete="off" maxlength="30" aria-describedby="skills-hint skills-error">
+            </div>
+
+            <button class="btn btn-primary search-btn" id="search-btn" type="submit">Search</button>
+          </div>
+
+          <p class="field-hint" id="skills-hint">Add 1 to 10 skills. Press Enter or type a comma after each one.</p>
+          <div class="form-messages">
+            <p class="error-message" id="major-error" hidden></p>
+            <p class="error-message" id="skills-error" hidden></p>
+          </div>
+          <p class="success-message" id="form-success" role="status" hidden></p>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container main">
+    <!-- ===== Skill frequency chart ===== -->
+    <section class="panel skills-panel" id="skills-section" aria-labelledby="skills-title" hidden>
+      <div class="panel-head">
+        <div>
+          <h2 id="skills-title">Skills in demand</h2>
+          <p class="muted" id="skills-subtitle">How many listings mention each skill</p>
+        </div>
+        <ul class="legend">
+          <li><span class="swatch swatch-have"></span>On your list</li>
+          <li><span class="swatch swatch-gap"></span>Worth learning</li>
+        </ul>
+      </div>
+      <ol class="skill-bars" id="skill-bars"></ol>
+      <p class="tip" id="skills-tip"></p>
+    </section>
+
+    <!-- ===== Results ===== -->
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-head">
+        <div class="results-heading">
+          <h2 id="results-title">Recommended jobs</h2>
+          <p class="muted" id="results-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="sort">
+          <label for="sort-select">Sort by</label>
+          <select id="sort-select">
+            <option value="match">Best skill match</option>
+            <option value="recent">Most recent</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-layout">
+        <!-- Filters only change what is shown; they never send a new request -->
+        <aside class="filters" aria-labelledby="filters-title">
+          <div class="filters-head">
+            <h3 id="filters-title">Filters</h3>
+            <button class="link-button" id="clear-filters" type="button">Clear all</button>
+          </div>
+
+          <fieldset class="filter-group">
+            <legend>Job type</legend>
+            <label for="type-full-time"><input type="checkbox" id="type-full-time" name="jobType" value="full_time"> Full-time</label>
+            <label for="type-part-time"><input type="checkbox" id="type-part-time" name="jobType" value="part_time"> Part-time</label>
+            <label for="type-internship"><input type="checkbox" id="type-internship" name="jobType" value="internship"> Internship</label>
+            <label for="type-contract"><input type="checkbox" id="type-contract" name="jobType" value="contract"> Contract</label>
+            <label for="type-freelance"><input type="checkbox" id="type-freelance" name="jobType" value="freelance"> Freelance</label>
+          </fieldset>
+
+          <fieldset class="filter-group" id="category-group">
+            <legend>Category</legend>
+            <div id="category-options">
+              <p class="muted small">Categories appear after your first search.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-group">
+            <legend>Location</legend>
+            <label for="worldwide-only"><input type="checkbox" id="worldwide-only"> Open worldwide only</label>
+          </fieldset>
+        </aside>
+
+        <div class="results-main">
+          <!-- One of these states is visible at a time: start, loading, error, empty, results -->
+          <div class="state state-start" id="state-start">
+            <img src="assets/images/compass-start.svg" alt="" width="72" height="72">
+            <h3>Start with your major and skills</h3>
+            <p>Fill in the search bar above and press Search to see matching jobs.</p>
+          </div>
+
+          <div class="state state-loading" id="state-loading" hidden aria-busy="true">
+            <p class="loading-text"><span class="spinner" aria-hidden="true"></span>Loading jobs…</p>
+            <div class="job-grid" aria-hidden="true">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+
+          <div class="state state-error" id="state-error" role="alert" hidden>
+            <span class="state-icon state-icon-error" aria-hidden="true">!</span>
+            <h3>Jobs didn't load</h3>
+            <p id="error-text">The job service didn't respond. Check your connection, then try again.</p>
+            <button class="btn btn-primary" id="retry-btn" type="button">Try again</button>
+          </div>
+
+          <div class="state state-empty" id="state-empty" hidden>
+            <span class="state-icon state-icon-empty" aria-hidden="true">?</span>
+            <h3>No matching jobs</h3>
+            <p id="empty-text">No listings match these filters. Clear a filter or choose All categories.</p>
+            <button class="btn btn-outline" id="empty-clear-btn" type="button">Clear filters</button>
+          </div>
+
+          <ul class="job-grid" id="job-list" hidden></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="about">
+    <div class="container footer-inner">
+      <p>Career Compass helps students see which skills employers ask for. Job listings come from the
+        <a href="https://remotive.com" target="_blank" rel="noopener">Remotive</a> public API and link to the original posting on Remotive.
+        Listings are shown with a 24-hour delay.</p>
+      <p>PED 379, Midterm 2. [Team member names]</p>
+    </div>
+  </footer>
+
+  <!-- Template for one job card. app.js clones it and fills in the text. -->
+  <template id="job-card-template">
+    <li class="job-card">
+      <div class="job-top">
+        <div class="job-logo">
+          <img class="job-logo-img" alt="" width="44" height="44" hidden>
+          <span class="job-logo-letter" aria-hidden="true"></span>
+        </div>
+        <div class="job-heading">
+          <h3 class="job-title"><a class="job-link" target="_blank" rel="noopener"></a></h3>
+          <p class="job-company"></p>
+        </div>
+        <button class="save-btn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        </button>
+      </div>
+      <ul class="job-tags" aria-label="Job details and skills"></ul>
+      <p class="job-desc"></p>
+      <div class="job-bottom">
+        <span class="job-salary"></span>
+        <span class="job-date"></span>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
